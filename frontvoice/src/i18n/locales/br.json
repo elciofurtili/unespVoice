@@ -103,7 +103,17 @@
     "pricing-plans": "Planos de Preços",
     "login-singup": "Entrar/Cadastrar",
     "404": "Páginas 404",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "projects": "Projects",
+    "my-projects": "Meus Projetos",
+    "all-projects": "Todos Projetos",
+    "imagined-speech": "Fala Imaginada",
+    "my-imagined-speechs": "Minhas Falas",
+    "all-imagined-speechs": "Todas Falas",
+    "organization": "Organizações",
+    "my-organizations": "Minhas Organizações",
+    "all-organizations": "Todas Organizações",
+    "organization-solicitation": "Solicitações"
   },
   "messages": {
     "all": "Ver todas as mensagens",

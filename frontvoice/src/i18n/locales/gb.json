@@ -54,7 +54,16 @@
     "404": "404",
     "faq": "FAQ",
     "users": "Users",
-    "projects": "Projects"
+    "projects": "Projects",
+    "my-projects": "My Projects",
+    "all-projects": "All Projects",
+    "imagined-speech": "Imagined Speech",
+    "my-imagined-speechs": "My Imagined Speechs",
+    "all-imagined-speechs": "All Imagined Speechs",
+    "organization": "Organization",
+    "my-organizations": "My Organizations",
+    "all-organizations": "All Organizations",
+    "organization-solicitation": "Organization Solicitation"
   },
   "messages": {
     "all": "See all messages",
