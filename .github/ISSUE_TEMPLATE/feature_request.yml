@@ -1,0 +1,25 @@
+name: Feature Request
+description: Propose an improvement, new EEG format support, or research workflow capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Research / Engineering Problem
+      description: What problem or workflow gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the API, UI, or .unpv format enhancement you envision.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Willingness to Contribute
+      options:
+        - label: I am willing to open a Pull Request for this feature

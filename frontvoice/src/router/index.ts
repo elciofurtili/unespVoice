@@ -2,7 +2,6 @@ import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 
 import AuthLayout from '../layouts/AuthLayout.vue'
 import AppLayout from '../layouts/AppLayout.vue'
-
 import RouteViewComponent from '../layouts/RouterBypass.vue'
 
 const routes: Array<RouteRecordRaw> = [
@@ -29,12 +28,14 @@ const routes: Array<RouteRecordRaw> = [
           {
             name: 'my-projects',
             path: 'my-projects',
-            component: () => import('../pages/payments/PaymentsPage.vue'),
+            component: () => import('../pages/projects/UnespProjectsPage.vue'),
+            props: { mineOnly: true },
           },
           {
             name: 'all-projects',
             path: 'all-projects',
-            component: () => import('../pages/billing/BillingPage.vue'),
+            component: () => import('../pages/projects/UnespProjectsPage.vue'),
+            props: { mineOnly: false },
           },
         ],
       },
@@ -46,12 +47,14 @@ const routes: Array<RouteRecordRaw> = [
           {
             name: 'my-imagined-speechs',
             path: 'my-imagined-speechs',
-            component: () => import('../pages/payments/PaymentsPage.vue'),
+            component: () => import('../pages/imagined-speech/ImaginedSpeechPage.vue'),
+            props: { mineOnly: true },
           },
           {
             name: 'all-imagined-speechs',
             path: 'all-imagined-speechs',
-            component: () => import('../pages/billing/BillingPage.vue'),
+            component: () => import('../pages/imagined-speech/ImaginedSpeechPage.vue'),
+            props: { mineOnly: false },
           },
         ],
       },
@@ -63,17 +66,20 @@ const routes: Array<RouteRecordRaw> = [
           {
             name: 'my-organizations',
             path: 'my-organizations',
-            component: () => import('../pages/payments/PaymentsPage.vue'),
+            component: () => import('../pages/organizations/OrganizationsPage.vue'),
+            props: { mode: 'mine' },
           },
           {
             name: 'all-organizations',
             path: 'all-organizations',
-            component: () => import('../pages/billing/BillingPage.vue'),
+            component: () => import('../pages/organizations/OrganizationsPage.vue'),
+            props: { mode: 'all' },
           },
           {
             name: 'organization-solicitation',
             path: 'organization-solicitation',
-            component: () => import('../pages/billing/BillingPage.vue'),
+            component: () => import('../pages/organizations/OrganizationsPage.vue'),
+            props: { mode: 'solicitations' },
           },
         ],
       },
@@ -82,7 +88,6 @@ const routes: Array<RouteRecordRaw> = [
         path: '/faq',
         component: () => import('../pages/faq/FaqPage.vue'),
       },
-      // Daqui pra baixo é o que vair
       {
         name: 'settings',
         path: 'settings',

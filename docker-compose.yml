@@ -1,0 +1,102 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-unespvoice}
+      POSTGRES_USER: ${DB_USER:-unespvoice}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-unespvoice_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-unespvoice} -d ${DB_NAME:-unespvoice}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backvoice:
+    build:
+      context: ./backvoice
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-change-in-production}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-True}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0,backvoice}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:5173,http://127.0.0.1:8080}
+      DB_ENGINE: postgresql
+      DB_NAME: ${DB_NAME:-unespvoice}
+      DB_USER: ${DB_USER:-unespvoice}
+      DB_PASSWORD: ${DB_PASSWORD:-unespvoice_dev_password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      MEDIA_ROOT: /app/media
+      KAFKA_ENABLED: ${KAFKA_ENABLED:-False}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      KAFKA_TOPIC: ${KAFKA_TOPIC:-unespvoice.events}
+    ports:
+      - "8000:8000"
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontvoice:
+    build:
+      context: ./frontvoice
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api}
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backvoice
+
+  kafka:
+    image: apache/kafka:3.8.0
+    profiles: ["kafka"]
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+
+  kafka-consumer:
+    build:
+      context: ./backvoice
+      dockerfile: Dockerfile
+    profiles: ["kafka"]
+    restart: unless-stopped
+    command: ["python", "manage.py", "run_kafka_consumer"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-change-in-production}
+      DB_ENGINE: postgresql
+      DB_NAME: ${DB_NAME:-unespvoice}
+      DB_USER: ${DB_USER:-unespvoice}
+      DB_PASSWORD: ${DB_PASSWORD:-unespvoice_dev_password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      KAFKA_ENABLED: "True"
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      KAFKA_TOPIC: ${KAFKA_TOPIC:-unespvoice.events}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  media_data:
+  kafka_data:

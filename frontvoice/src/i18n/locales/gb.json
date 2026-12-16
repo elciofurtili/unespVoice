@@ -41,6 +41,16 @@
     "buttons": "Buttons",
     "timelines": "Timelines",
     "dashboard": "Dashboard",
+    "projects": "Projects",
+    "my-projects": "My Projects",
+    "all-projects": "All Projects",
+    "imagined-speech": "Imagined Speech",
+    "my-imagined-speechs": "My .unpv Packages",
+    "all-imagined-speechs": "All .unpv Packages",
+    "organization": "Organization",
+    "my-organizations": "My Organizations",
+    "all-organizations": "All Organizations",
+    "organization-solicitation": "Join Requests",
     "billing": "Billing",
     "login": "Login",
     "preferences": "Account preferences",
@@ -53,8 +63,7 @@
     "recover-password-email": "Recover password email",
     "404": "404",
     "faq": "FAQ",
-    "users": "Users",
-    "projects": "Projects"
+    "users": "Users"
   },
   "messages": {
     "all": "See all messages",

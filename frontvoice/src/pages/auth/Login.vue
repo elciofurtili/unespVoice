@@ -2,7 +2,7 @@
   <VaForm ref="form" @submit.prevent="submit">
     <h1 class="font-semibold text-4xl mb-4">Log in</h1>
     <p class="text-base mb-4 leading-5">
-      New to Vuestic?
+      New to unespVoice?
       <RouterLink :to="{ name: 'signup' }" class="font-semibold text-primary">Sign up</RouterLink>
     </p>
     <VaInput
@@ -33,37 +33,47 @@
 
     <div class="auth-layout__options flex flex-col sm:flex-row items-start sm:items-center justify-between">
       <VaCheckbox v-model="formData.keepLoggedIn" class="mb-2 sm:mb-0" label="Keep me signed in on this device" />
-      <RouterLink :to="{ name: 'recover-password' }" class="mt-2 sm:mt-0 sm:ml-1 font-semibold text-primary">
-        Forgot password?
+      <RouterLink :to="{ name: 'dashboard' }" class="mt-2 sm:mt-0 sm:ml-1 font-semibold text-primary">
+        Continue as guest
       </RouterLink>
     </div>
 
     <div class="flex justify-center mt-4">
-      <VaButton class="w-full" @click="submit"> Login</VaButton>
+      <VaButton class="w-full" :loading="isSubmitting" @click="submit">Login</VaButton>
     </div>
   </VaForm>
 </template>
 
 <script lang="ts" setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useForm, useToast } from 'vuestic-ui'
 import { validators } from '../../services/utils'
+import { useUserStore } from '../../stores/user-store'
 
 const { validate } = useForm('form')
 const { push } = useRouter()
 const { init } = useToast()
+const userStore = useUserStore()
+const isSubmitting = ref(false)
 
 const formData = reactive({
   email: '',
   password: '',
-  keepLoggedIn: false,
+  keepLoggedIn: true,
 })
 
-const submit = () => {
-  if (validate()) {
-    init({ message: "You've successfully logged in", color: 'success' })
+const submit = async () => {
+  if (!validate()) return
+  isSubmitting.value = true
+  try {
+    await userStore.login(formData.email, formData.password)
+    init({ message: "You've successfully logged in to unespVoice", color: 'success' })
     push({ name: 'dashboard' })
+  } catch (err) {
+    init({ message: err instanceof Error ? err.message : 'Login failed', color: 'danger' })
+  } finally {
+    isSubmitting.value = false
   }
 }
 </script>

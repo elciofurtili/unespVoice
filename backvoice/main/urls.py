@@ -1,11 +1,23 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
 from . import views
 
+router = DefaultRouter()
+router.register(r"users", views.UserViewSet, basename="user")
+router.register(r"orgs", views.OrgViewSet, basename="org")
+router.register(r"org-solicitations", views.OrganizationSolicitationViewSet, basename="org-solicitation")
+router.register(r"projects", views.ProjectViewSet, basename="project")
+router.register(r"imagined-speech-files", views.ImaginedSpeechFileViewSet, basename="imagined-speech-file")
+router.register(r"timelines", views.TimelineFileViewSet, basename="timeline")
+
 urlpatterns = [
-    path('api/users/', views.UserViewSet.as_view({'get': 'list', 'post': 'create'}), name='user-list'),
-    path('api/users/<int:pk>/', views.UserViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='user-detail'),
-    path('api/projects/', views.ProjectViewSet.as_view({'get': 'list', 'post': 'create'}), name='project-list'),
-    path('api/projects/<int:pk>/', views.ProjectViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='project-detail'),
-    path('api/orgs/', views.OrgViewSet.as_view({'get': 'list', 'post': 'create'}), name='org-list'),
-    path('api/orgs/<int:pk>/', views.OrgViewSet.as_view({'get': 'retrieve', 'put': 'update', 'delete': 'destroy'}), name='org-detail'),
+    path("api/", include(router.urls)),
+    path("api/health/", views.health_view, name="health"),
+    path("api/dashboard/stats/", views.dashboard_stats_view, name="dashboard-stats"),
+    path("api/datasets/export/", views.dataset_export_view, name="dataset-export"),
+    path("api/auth/register/", views.auth_register_view, name="auth-register"),
+    path("api/auth/login/", views.auth_login_view, name="auth-login"),
+    path("api/auth/me/", views.auth_me_view, name="auth-me"),
+    path("api/auth/logout/", views.auth_logout_view, name="auth-logout"),
 ]

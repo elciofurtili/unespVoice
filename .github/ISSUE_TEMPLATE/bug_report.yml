@@ -1,0 +1,46 @@
+name: Bug Report
+description: Report a defect in unespVoice (backend, frontend, .unpv format, or Docker setup)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please do **not** include secrets, `.env` contents, or unanonymized EEG/audio participant data.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - backvoice (Django REST API)
+        - frontvoice (Vue 3 UI)
+        - unpv (File format / CLI)
+        - Docker / Infrastructure
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Run '...'
+        3. See error '...'
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: |
+        - OS: Linux / macOS / Windows
+        - Deployment: Docker Compose / Local
+        - Python / Node version:

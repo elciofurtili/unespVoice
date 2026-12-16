@@ -1,0 +1,66 @@
+name: unespVoice CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  backend-and-unpv-tests:
+    name: Backend & .unpv Format Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backvoice
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backvoice/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run migrations & Django test suite
+        env:
+          DJANGO_SECRET_KEY: ci-test-secret-key
+          DJANGO_DEBUG: "True"
+          DB_ENGINE: sqlite3
+        run: |
+          python manage.py migrate --noinput
+          python manage.py test
+
+  frontend-build:
+    name: Frontend Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontvoice
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontvoice/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check and build
+        env:
+          VITE_API_BASE_URL: http://localhost:8000/api
+        run: |
+          npx vue-tsc --noEmit
+          npm run build:ci

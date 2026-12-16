@@ -3,9 +3,9 @@
     <VaDropdown v-model="isShown" :offset="[9, 0]" class="profile-dropdown" stick-to-edges>
       <template #anchor>
         <VaButton preset="secondary" color="textPrimary">
-          <span class="profile-dropdown__anchor min-w-max">
+          <span class="profile-dropdown__anchor min-w-max flex items-center gap-2">
             <slot />
-            <VaAvatar :size="32" color="warning"> 😍 </VaAvatar>
+            <VaAvatar :size="32" color="primary">{{ userInitial }}</VaAvatar>
           </span>
         </VaButton>
       </template>
@@ -22,6 +22,7 @@
             :key="item.name"
             class="menu-item px-4 text-base cursor-pointer h-8"
             v-bind="resolveLinkAttribute(item)"
+            @click="onItemClick(item)"
           >
             <VaIcon :name="item.icon" class="pr-1" color="secondary" />
             {{ t(`user.${item.name}`) }}
@@ -37,9 +38,12 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useColors } from 'vuestic-ui'
+import { useUserStore } from '../../../../stores/user-store'
 
 const { colors, setHSLAColor } = useColors()
 const hoverColor = computed(() => setHSLAColor(colors.focus, { a: 0.1 }))
+const userStore = useUserStore()
+const userInitial = computed(() => (userStore.userName || 'U').slice(0, 2).toUpperCase())
 
 const { t } = useI18n()
 
@@ -113,6 +117,13 @@ const isShown = ref(false)
 
 const resolveLinkAttribute = (item: ProfileListItem) => {
   return item.to ? { to: { name: item.to } } : item.href ? { href: item.href, target: '_blank' } : {}
+}
+
+const onItemClick = async (item: ProfileListItem) => {
+  isShown.value = false
+  if (item.name === 'logout') {
+    await userStore.logout()
+  }
 }
 </script>
 
